@@ -1,5 +1,7 @@
 # dsh-ark-image · 火山方舟生图
 
+[English](./README.en.md) · 简体中文
+
 DeepSeek Harness（DSH）插件：在对话输入框的工具行（「自动审查」旁边）加入「照片生成」开关、参考图 `+`、生图模型下拉和「重新生成」菜单。调用火山方舟（Volcengine Ark）Seedream `/images/generations` 做**文生图**与**图生图**，生成结果以图片卡片直接显示在当前对话中。
 
 在 DSH 0.3.0-rc.1 桌面版上验证；无第三方 npm 依赖。支持在 DSH「自定义插件索引」中一键安装（见下方「安装」）。
