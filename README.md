@@ -51,11 +51,19 @@ DSH 0.3.0-rc.1 的插件市场通过**自定义插件索引**实现，DSH 本身
    https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   如果 `raw.githubusercontent.com` 访问不了，可改用同一份索引的 jsDelivr 镜像：
+   如果 `raw.githubusercontent.com` 访问不了，可改用同一份索引的镜像（国内网络更常用）：
 
    ```text
-   https://cdn.jsdelivr.net/gh/WSdwl78/dsh-ark-image@main/market/index.json
+   https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@main/market/index.json
    ```
+
+   备用镜像：
+
+   ```text
+   https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
+   ```
+
+   不同网络的可用性不一样；如果某个镜像打不开，换另一个即可（`cdn.jsdelivr.net` 在部分网络下也可能被重置）。
 
 3. 在发现页找到「火山方舟生图」（英文名 **Ark Image**）→ 点 **安装**，确认弹窗中的来源是 `WSdwl78/dsh-ark-image` 的 Git commit；等待安装完成。
 4. 安装后刷新 DSH 页面（必要时按 DSH 提示重载/重启）。进入一个已有会话，输入框底栏应出现「照片生成」开关、模型下拉、`+`、设置齿轮和「重新生成」。
@@ -282,7 +290,7 @@ DSH 0.3.0-rc.1 的插件市场通过**自定义插件索引**实现，DSH 本身
 11. **图生图降级链路**：默认 Seedream 5.5 直接支持参考图，降级是为绑定到不支持图片输入的模型准备的；该链路主要由单元测试与代码路径覆盖，真实上游的视觉转述质量取决于你配置的视觉模型。
 12. **插件卸载**：DSH 0.3.0-rc.1 的 `set_plugin(enabled:false)` 可能要重启应用才真正卸载 client bundle；插件的清理逻辑本身会移除自己创建的 DOM、监听与浮层。
 13. **DSH 版本兼容**：本插件依赖 DSH 0.3.0-rc.1 的 `conversation.composer.dock`、`conversation.chat.node` 等接口；其他 DSH 版本可能需要适配。
-14. **插件市场入口**：DSH 0.3.0-rc.1 不带内置索引源。需要先在「发现」页添加本仓库 `market/index.json` 的索引 URL（见「安装」），之后才能一键安装；索引和 Git 安装都依赖能访问 GitHub。
+14. **插件市场入口**：DSH 0.3.0-rc.1 不带内置索引源。需要先在「发现」页添加本仓库 `market/index.json` 的索引 URL（见「安装」），之后才能一键安装；索引和 Git 安装都依赖能访问 GitHub（索引可用上面的 jsDelivr / gh-proxy 镜像；安装本身仍要能访问 GitHub）。
 
 ## 安全与隐私
 
