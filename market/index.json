@@ -16,8 +16,8 @@
         "zh": "火山方舟生图"
       },
       "description": {
-        "en": "Text-to-image and image-to-image with Seedream in DeepSeek Harness: photo switch, image model picker, reference window, and regenerate options.",
-        "zh": "DeepSeek Harness 火山方舟 Seedream 文生图 / 图生图插件：输入框底栏照片生成开关、生图模型下拉、参考图小窗与重新生成选项。"
+        "en": "Text-to-image and image-to-image with Seedream in DeepSeek Harness: inline composer-row switch, reference picker, image model picker and regenerate (from the last request even if it failed or was cancelled, plus a per-photo regenerate button).",
+        "zh": "DeepSeek Harness 火山方舟 Seedream 文生图 / 图生图插件：输入框工具行内嵌照片生成开关、参考图、生图模型与重新生成；支持失败/取消后按上次请求原样重试，每张生成结果下方可单独重新生成。"
       },
       "icon": "icon.svg",
       "homepage": "https://github.com/WSdwl78/dsh-ark-image#readme",
@@ -26,12 +26,12 @@
       },
       "versions": [
         {
-          "version": "0.1.0",
-          "publishTimestamp": 1797775233,
+          "version": "0.2.0",
+          "publishTimestamp": 1797794829,
           "source": {
             "type": "git",
             "url": "https://github.com/WSdwl78/dsh-ark-image",
-            "commit": "edc43d3cad6d2daebefa3c25dd9fbfcb925b10d6"
+            "commit": "80432c01239653e4b3c99bce3e7155ecfb03bac7"
           },
           "engines": {
             "dsh": "^0.3.0-rc.1"
