@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Ark Image plugin index",
+    "zh": "火山方舟生图插件索引"
+  },
+  "description": {
+    "en": "Plugin index for dsh-ark-image (Volcano Ark Seedream image generation for DeepSeek Harness).",
+    "zh": "dsh-ark-image（DeepSeek Harness 火山方舟 Seedream 生图插件）的插件索引。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-ark-image",
+      "title": {
+        "en": "Ark Image",
+        "zh": "火山方舟生图"
+      },
+      "description": {
+        "en": "Text-to-image and image-to-image with Seedream in DeepSeek Harness: photo switch, image model picker, reference window, and regenerate options.",
+        "zh": "DeepSeek Harness 火山方舟 Seedream 文生图 / 图生图插件：输入框底栏照片生成开关、生图模型下拉、参考图小窗与重新生成选项。"
+      },
+      "icon": "icon.svg",
+      "homepage": "https://github.com/WSdwl78/dsh-ark-image#readme",
+      "repository": {
+        "url": "https://github.com/WSdwl78/dsh-ark-image"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797775233,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/WSdwl78/dsh-ark-image",
+            "commit": "edc43d3cad6d2daebefa3c25dd9fbfcb925b10d6"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
