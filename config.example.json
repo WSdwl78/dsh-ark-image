@@ -1,0 +1,15 @@
+{
+  "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+  "apiKey": "YOUR_ARK_API_KEY_HERE",
+  "textModel": "auto",
+  "imageModel": "auto",
+  "visionModel": "auto",
+  "myModels": [
+    "doubao-seedream-5-5-261028"
+  ],
+  "size": "2K",
+  "outputFormat": "jpeg",
+  "watermark": false,
+  "timeoutMs": 180000,
+  "fallbackMode": "auto"
+}

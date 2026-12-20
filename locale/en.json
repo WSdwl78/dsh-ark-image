@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ark Image",
+    "description": "Adds a photo-generation switch, image-model picker, reference-image window, and regenerate menu to the chat composer. Generates and edits images with Volcengine Ark Seedream."
+  }
+}

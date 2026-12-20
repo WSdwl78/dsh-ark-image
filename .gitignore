@@ -1,0 +1,37 @@
+# Local runtime data: API key, caches, results, generated images
+data/
+config.json
+config.*.local.json
+*.local
+*.local.json
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.ssh/
+
+# Logs and temporary files
+*.log
+logs/
+.cache/
+.tmp/
+*.tmp
+
+# Dependencies, build and coverage output
+node_modules/
+coverage/
+dist/
+*.tsbuildinfo
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

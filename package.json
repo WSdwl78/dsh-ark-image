@@ -1,0 +1,54 @@
+{
+  "name": "dsh-ark-image",
+  "version": "0.1.0",
+  "description": "火山方舟生图：DeepSeek Harness 文生图 / 图生图插件（Seedream）",
+  "icon": "./icon.svg",
+  "homepage": "https://github.com/WSdwl78/dsh-ark-image#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WSdwl78/dsh-ark-image.git"
+  },
+  "bugs": {
+    "url": "https://github.com/WSdwl78/dsh-ark-image/issues"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/ark.js && node --check lib/client.js && node --check lib/model-insights.js"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "config.example.json",
+    ".env.example",
+    "market"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ],
+      "platform": "web"
+    }
+  }
+}
