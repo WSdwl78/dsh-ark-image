@@ -287,6 +287,8 @@ DSH 0.3.0-rc.1 的插件市场通过**自定义插件索引**实现，DSH 本身
 ## UI、样式隔离与 wallpaper 兼容
 
 - 生图控件注册在 DSH 的 `conversation.input.left` 插槽（输入框工具行、排在「自动审查」之后）：组件返回一个隐藏锚点 `[data-ark-dock-anchor]`，真正的 dock 宿主（Shadow Root）由 `ensureDockAnchor()` 插到锚点后面并带 `data-ark-inline`，因此和「工作区内修改」「自动审查」同一排；没有锚点时兜底回退到旧的 `conversation.composer.dock`。内容通过 React `createPortal` 渲染进 Shadow Root；样式全部在 Shadow DOM 内，类名均以 `.ark-` 为前缀，不注入全局 CSS。
+- **颜色自动适配**：`--ark-*` 颜色走 DSH 主题 token（`--dsw-alias-*`，成功/警告/错误用 `--dsw-alias-state-*`），软色与描边用 `color-mix()` 从主色派生。JS 的 `syncArkTheme()`（1.2s 定时 + `MutationObserver` 监听 `body` 的 `data-ds-dark-theme` 等属性）在宿主上挂 `data-ark-dark` / `data-ark-light`：弹层与工具行随 DSH 深/浅主题切换；同时从 `#dsh-wallpaper-engine-layer` 的 video/img 采样工具行背后区域的平均亮度（≤105 判深、≥150 判浅），深色壁纸用深色面板、亮壁纸配深色主题时强制浅色面板，无壁纸时回退主题。照片下的「↻ 重新生成」入口也用 `--dsw-alias-brand-primary-*` 上色。
+- **文案精简**：设置面板、参考图小窗、模型/重新生成菜单与 toast 的说明句统一缩短（例如设置页副标题「填好 Key 和模型，保存即生效。」、Base URL 提示「默认方舟地址；可填代理网关，仅 http(s)，不带查询参数。」）。
 - 参考图小窗、设置面板、模型/重新生成菜单、toast 在 body 级独立 Shadow DOM 中渲染；无弹窗时宿主 `pointer-events: none`、无命中面积。弹窗打开时才由遮罩临时接收点击，Esc/关闭/点遮罩后释放。
 - 层级（由低到高）：wallpaper `.we-layer`（负 z-index）→ DSH 主界面 → 插件工具行/浮层根（`2147482000`）→ 参考图/设置遮罩（`2147482020`）→ 自带灯箱（`2147482040`）→ toast（`2147482100`）。壁纸不会遮住插件浮层，插件也不会用常驻全屏层挡住壁纸。
 - 与 wallpaper 插件同装时：壁纸仍可见且可交互；打开参考图小窗后壁纸在实底遮罩后仍正常显示；关闭小窗后主界面和壁纸事件恢复。
