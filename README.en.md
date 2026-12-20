@@ -20,7 +20,7 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 - **Background tasks / reload recovery**: when a request times out or the connection drops, the task keeps running in the background and is polled via `/tasks` every 3 s; after a page refresh the pending task is restored from `localStorage` and followed to completion.
 - **First-run guide & connection test**: with no API key configured, clicking “照片生成” opens Settings with a three-step guide; “测试连接” (Test connection) calls `GET {baseUrl}/models` only (free, no generation, does not save) and reports the address, model count and latency.
 - **Error recovery**: errors keep a “原样重试” (retry as-is) action that reuses the same request id; auth/permission errors offer an “打开设置” button; `ModelNotOpen` points to Settings or the model dropdown.
-- **Adaptive styling**: colours follow the DSH light/dark theme tokens; the toolbar also samples the brightness of the wallpaper behind it and switches to a light or dark panel to stay readable. Everything lives in its own Shadow DOM (tool row, settings, reference window, menus, toasts) and never intercepts clicks when no popup is open.
+- **Adaptive styling**: colours follow the DSH light/dark theme tokens; the toolbar also samples the brightness of the wallpaper behind it and uses a dark panel on dark wallpapers. Dark-theme pages always use light text — the wallpaper sample ignores DSH's dark overlays, so it no longer forces a light panel (which had turned the text black on bright-wallpaper new-session pages). Everything lives in its own Shadow DOM (tool row, settings, reference window, menus, toasts) and never intercepts clicks when no popup is open.
 - **Hero page hint**: when a blank new conversation has no `sessionId` yet (cold-start hero with no session-level slot), a small hint under the composer says image generation will appear after the first message; a blank session with a `sessionId` (e.g. “新会话” clicked inside a workspace) already shows the controls.
 
 ## Installation
@@ -121,7 +121,7 @@ Environment variables (optional):
 1. Click **+** to open the “参考图” (reference images) window — click the dashed area to pick files, drop files into it, or paste images.
    - Or skip the window: **drag image files straight onto the composer** (or the tool row). The tool row switches to “松手添加为参考图” with a highlighted **+**; on release a toast says “已添加 N 张参考图” and **+** shows a count badge. Multiple images are supported; images already in the conversation can be dragged back onto the composer as references. Dragged text / non-image files are not captured and remain DSH's normal attachments.
    - Dropping **outside** the composer (e.g. on the conversation body) does not add a reference (it goes to DSH as usual). Dragging more than 4 references shows “参考图已满”.
-   - Pressing **Ctrl+V** in the composer with an image on the clipboard adds it as a reference directly (toast “已添加 N 张参考图”); plain-text paste is unaffected.
+   - Pressing **Ctrl+V** in the composer with an image on the clipboard adds it as a reference directly (toast “已添加 N 张参考图”) **after** the 照片生成 switch is turned on; when the switch is off, pasted images go to DSH as ordinary image attachments; plain-text paste is unaffected.
 2. Up to 4 references, ≤ 10 MB each; remove them one by one or clear all in the window.
 3. Keep typing your edit instruction in the main composer (the window syncs the draft live); click “生成图片” in the window, or close it and send from the composer.
 4. The result footer shows “图生图 · model ID · N 张参考图”.
