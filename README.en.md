@@ -11,6 +11,7 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 - **Text-to-image**: turn on the “照片生成” (Generate image) toggle, type a prompt in the composer and press Enter / the Send button. The prompt is routed to image generation instead of the chat model.
 - **Inline toolbar**: the “照片生成” toggle, **+** (reference images), image-model dropdown, “重新生成” (regenerate) and the settings gear all live in the composer tool row, next to the built-in mode buttons. While a generation is running the row shows “生成中 · N 秒” + “取消” (Cancel) and hides the model/regenerate buttons to avoid wrapping.
 - **Image-to-image**: click **+** to open the reference window (click to pick files, drop files, or paste images), **drag images straight onto the composer** (the row highlights and says “松手添加为参考图” / release to add; a toast “已添加 N 张参考图” appears and **+** gets a count badge), drag images from the conversation itself back onto the composer, or press **Ctrl+V** in the composer with an image on the clipboard. Up to 10 references (PNG / JPEG / WebP / GIF, ≤ 30 MB each).
+- **Automatic reference compression**: ten 30 MB originals can reach ~400 MB as base64, far beyond the host's 64 MB request-body limit. When the combined base64 size of the references exceeds **56 MB**, adding them downscales the largest references pass by pass (longest side 2048 → 1440 → 1024, re-encoded as JPEG at quality 0.88, only kept when the result is smaller) until the total fits, then shows the toast “参考图已自动压缩”. References above the budget are replaced in place (width, height and size are updated; the thumbnail from the original is kept); no uncompressed copy is retained. The reference grid uses ≤ 320 px thumbnails and the lightbox shows the current image.
 - **Multiple images per request (2 / 4)**: a “每次张数” (count) row at the bottom of the model menu offers 1 / 2 / 4 images (remembered locally). With 2 or 4, the host runs that many generations for the same prompt/references (**billed per image**) and appends each as its own result (footer “第 i / N 张”). If a later one fails, the images already produced are kept and the toast reports how many of N succeeded.
 - **Model picker**: the dropdown lists image models only, with a built-in (unofficial) strength ranking and approximate 2K price; refresh the online list (`GET /models`) and add local model / endpoint IDs (`ep-…`). Text, image-to-image and vision-caption models can be bound separately, or left on “auto”.
 - **Fallback when a model cannot read reference images**: a vision model first describes the reference images as text, then the text-to-image model generates; a hand-written reference description is the second fallback; `fallbackMode=off` disables this.
@@ -20,8 +21,9 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 - **Cancel & elapsed time**: the toolbar shows “生成中 · N 秒” and a Cancel button during generation; cancelling stops waiting and leaves the prompt back in the composer, with no image or record written.
 - **Background tasks / reload recovery**: when a request times out or the connection drops, the task keeps running in the background and is polled via `/tasks` every 3 s; after a page refresh the pending task is restored from `localStorage` and followed to completion.
 - **First-run guide & connection test**: with no API key configured, clicking “照片生成” opens Settings with a three-step guide; “测试连接” (Test connection) calls `GET {baseUrl}/models` only (free, no generation, does not save) and reports the address, model count and latency.
-- **Error recovery**:
-- **Results & storage manager**: the “结果与空间” (Results & space) section at the bottom of the Settings modal shows result count/bytes, orphan file count and total image files. It offers “清理旧结果” (delete old results, keeping the latest N — default 20, 1–200), “清理未引用文件” (remove unreferenced files), a thumbnail grid of the latest 24 results and per-item × delete (a multi-image group is deleted together; deleting a result also removes its image file and reference copies). errors keep a “原样重试” (retry as-is) action that reuses the same request id; auth/permission errors offer an “打开设置” button; `ModelNotOpen` points to Settings or the model dropdown.
+- **Error handling**: API errors, timeouts, missing permissions, unopened models, content moderation, oversized references, malformed / non-image responses, and oversized upstream responses or generated images (> 64 MB) are classified with actionable messages, without breaking the conversation.
+- **Error recovery**: failed requests keep an “原样重试” (retry as-is) action that reuses the same request id; auth/permission errors offer an “打开设置” button; `ModelNotOpen` points to Settings or the model dropdown.
+- **Results & storage manager**: the “结果与空间” (Results & space) section at the bottom of the Settings modal shows result count/bytes, orphan file count and total image files. It offers “清理旧结果” (delete old results, keeping the latest N — default 20, 1–200; multi-image groups are kept or deleted as a whole), “清理未引用文件” (remove unreferenced files), a thumbnail grid of the latest 24 results and per-item × delete (deleting a result also removes its image file and reference copies).
 - **Adaptive styling**: colours follow the DSH light/dark theme tokens; the toolbar also samples the brightness of the wallpaper behind it and uses a dark panel on dark wallpapers. Dark-theme pages always use light text — the wallpaper sample ignores DSH's dark overlays, so it no longer forces a light panel (which had turned the text black on bright-wallpaper new-session pages). Everything lives in its own Shadow DOM (tool row, settings, reference window, menus, toasts) and never intercepts clicks when no popup is open.
 - **Hero page hint**: when a blank new conversation has no `sessionId` yet (cold-start hero with no session-level slot), a small hint under the composer says image generation will appear after the first message; a blank session with a `sessionId` (e.g. “新会话” clicked inside a workspace) already shows the controls.
 
@@ -50,8 +52,8 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.2.0 index immediately, use `@v0.2.0` instead of `@main`:
-   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.2.0/market/index.json`
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.3.0 index immediately, use `@v0.3.0` instead of `@main`:
+   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.3.0/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
 4. Reload the DSH page. In an existing conversation the composer tool row should now show the “照片生成” toggle, **+**, the image-model dropdown and the gear. After the first successful image in this conversation the “重新生成” control also appears, and every generated photo gets a “↻ 重新生成” button below it.
@@ -69,7 +71,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    ```
 
 3. Reload DSH. The controls appear in the composer tool row as described above.
-4. Plugin version is `0.2.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
+4. Plugin version is `0.3.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
 
 > Updating the plugin: changing `lib/client.js` only needs a page refresh; changes to host-side files (`index.js` / `ark.js` / `model-insights.js`) need disabling + re-enabling the plugin or restarting DSH.
 
@@ -122,11 +124,13 @@ Environment variables (optional):
 
 1. Click **+** to open the “参考图” (reference images) window — click the dashed area to pick files, drop files into it, or paste images.
    - Or skip the window: **drag image files straight onto the composer** (or the tool row). The tool row switches to “松手添加为参考图” with a highlighted **+**; on release a toast says “已添加 N 张参考图” and **+** shows a count badge. Multiple images are supported; images already in the conversation can be dragged back onto the composer as references. Dragged text / non-image files are not captured and remain DSH's normal attachments.
-   - Dropping **outside** the composer (e.g. on the conversation body) does not add a reference (it goes to DSH as usual). Dragging more than 4 references shows “参考图已满”.
+   - Dropping **outside** the composer (e.g. on the conversation body) does not add a reference (it goes to DSH as usual). Dragging more than 10 references shows “参考图已满”.
    - Pressing **Ctrl+V** in the composer with an image on the clipboard adds it as a reference directly (toast “已添加 N 张参考图”) **after** the 照片生成 switch is turned on; when the switch is off, pasted images go to DSH as ordinary image attachments; plain-text paste is unaffected.
-2. Up to 4 references, ≤ 10 MB each; remove them one by one or clear all in the window.
+2. Up to 10 references, ≤ 30 MB each; remove them one by one or clear all in the window. When the combined base64 size exceeds **56 MB**, adding references automatically downscales the largest ones: longest side 2048 → 1440 → 1024 in successive passes, re-encoded as JPEG (quality 0.88), stopping as soon as the total is back within budget, with the toast “参考图已自动压缩：已把 N 张过大的图降分辨率压缩，避免发送被拒”. The compressed image replaces the original data URL in the window and no uncompressed copy is kept — if you need full detail, generate in smaller batches.
 3. Keep typing your edit instruction in the main composer (the window syncs the draft live); click “生成图片” in the window, or close it and send from the composer.
 4. The result footer shows “图生图 · model ID · N 张参考图”.
+
+References are validated in the browser and again by `parseReference` on the host; any failure is shown in a toast / inside the window and no upstream request is made. Ten 30 MB files become roughly 400 MB once base64-encoded (+33%), so the 56 MB automatic-compression budget leaves headroom for JSON escaping and the host's 64 MB body limit. In rare cases (e.g. ten very large images still above budget after all three passes) the host rejects the request with 413 “请求内容过大” and asks you to remove references or use smaller files — no upstream generation is started.
 
 ### Preview & save
 
@@ -163,11 +167,41 @@ Base path: `/dsh-ark-image/api` (DSH webServer route).
 | `GET /tasks?sessionId=…&clientRequestId=…` | Task state: `running` / `done` / `failed` / `unknown` |
 | `POST /cancel` | Cancel an in-flight task for `{ sessionId, clientRequestId }` |
 | `GET /results?sessionId=…` | Successful results (newest first) + `lastRequest` (latest request incl. failed/cancelled) |
+| `GET /storage` | Result / orphan / image counts and byte totals |
+| `POST /results/delete` | Delete one result (with its whole multi-image group) and its files |
+| `POST /results/cleanup` | `{ "mode": "old", "keep": N }` keeps the newest N results (whole groups); `{ "mode": "orphans" }` removes unreferenced files |
 | `GET /image/<file>` | Serve images / reference copies from `data/images/` |
 
 Idempotency: the key is `sessionId` + `clientRequestId` (8–128 chars of `[A-Za-z0-9._:-]`). Resubmitting a running key returns 409 (`generation_in_progress`); a completed key replays the stored result with `replayed: true` without calling the upstream API. `data/tasks.json` keeps up to 200 completed entries.
 
 Retries: only `429`, `5xx` and connection errors explicitly marked retryable are retried once (within the same timeout budget, same task). Content moderation (400/422), 401/403, `ModelNotOpen` and timeouts are not retried automatically. “Retry as-is” reuses the same `clientRequestId`.
+
+## Limits & error handling
+
+- **Limits**: up to 10 reference images, ≤ 30 MB each; prompt 8000 characters; reference note 2000 characters; `/generate` request body 64 MB; upstream text responses 64 MB; generated image download 64 MB; small JSON endpoints (`/cancel`, `/results/delete`, `/results/cleanup`) 256 KB; completed idempotency records 200; timeout 10–600 s.
+- **Reference compression budget**: 56 MB of combined base64 data on the client; above it the largest references are downscaled (longest side 2048 → 1440 → 1024, JPEG 0.88) until the total fits. A request still over 64 MB is rejected by the host with 413 “请求内容过大” before any upstream call.
+- **Classified errors** (toast + inline message; upstream detail folded under “查看上游错误详情”, with the request id shown separately): missing API key; 401/403 (offers “打开设置”); 429 (honours `Retry-After`, one automatic retry); output/input content moderation (never retried automatically; output blocks offer “原样重试” and are not written to the conversation); 404 `ModelNotOpen` (points to Settings or the model dropdown); other 404/400; oversized/too many references (blocked in the browser, re-checked by the host, then 413); 5xx / network errors (one automatic retry, then background tracking); timeouts (no automatic retry, background tracking, prompt and references kept); malformed / non-image responses or a generated image > 64 MB (nothing written); oversized upstream text responses → 502 `payload_too_large` “上游响应过大”; oversized generated images → 413 `image_too_large` “生成的图片过大”; duplicate submissions (409 while running, stored result replayed once completed).
+
+## 0.3.0 performance & robustness changes
+
+No layout or workflow changes; this release tightens memory use, re-rendering and race conditions around large references, large responses and slow environments.
+
+**Host**
+
+- **Bounded upstream reads**: `readResponseBuffer()` checks `Content-Length` first, then streams and cancels immediately when the cap is exceeded. Upstream text responses (model list, generation JSON, fallback chat) over 64 MB → 502 `payload_too_large`; generated image downloads over 64 MB → 413 `image_too_large`. `fetchText` no longer folds these into a generic network error.
+- **Inbound request protection**: `/generate` keeps its 64 MB body limit; on overflow it pauses the request (`req.pause()`) and stops buffering, answering 413 “请求内容过大”. Small JSON endpoints (`/cancel`, `/results/delete`, `/results/cleanup`) are capped at 256 KB.
+- **Earlier idempotency gate**: `parseReference` now runs after the idempotency check, so replays, concurrent 409s and cancelled repeats no longer decode base64 references first.
+- **Memory & disk**: the in-memory completed-task index evicts the oldest entry beyond 200 (matching `tasks.json`); `scanImageFiles` stats files in parallel; “清理旧结果” keeps whole multi-image groups (`keptGroups`), never half a group.
+- **Details**: `timeoutError(ms)` now reports seconds correctly (it was off by 1000×); `/health` reads `version` from `package.json` instead of a hard-coded value.
+
+**Client**
+
+- **Automatic reference compression & thumbnails**: see Image-to-image above. The grid renders ≤ 320 px thumbnails (`r.thumb || r.dataUrl`), so ten large references no longer put ten fully decoded bitmaps into the window.
+- **Stale callbacks guarded**: `startGeneration` / `regenerateFromResult` use a `takenOver()` guard — a late completion/failure from an old request cannot clear a newer busy state, stop its polling or write the old prompt back into the draft. `restoreAfterFailure` only restores references/note while the reference session is still the current session (`refSession === sessionId`).
+- **Sturdier overlays**: `ensureOverlayHost()` unmounts the old React root before rebuilding; `disposeApp` clears every polling timer; the reference window tracks its position with scroll/resize listeners, a cached composer element and a 900 ms fallback instead of calling `getBoundingClientRect` every frame; `dragover` hit rects are cached for 150 ms.
+- **Fewer re-renders**: “生成中 · N 秒” is its own `BusyElapsedText` component ticking once per second, so the whole toolbar/menu no longer re-renders every second; wallpaper sampling reuses one canvas, coalesces `MutationObserver` callbacks with `requestAnimationFrame` and skips sampling while `document.hidden`; `ensureDockAnchor` takes a fast path when the anchor and host are already healthy.
+- **Regenerate count**: `regenerateFromResult` now sends `count` — the original result's count (2 / 4) when known, otherwise the current “每次张数” setting.
+- **Config saving**: saving and “测试连接” share one `buildConfigPatch` builder.
 
 ## Known limitations
 
@@ -183,6 +217,7 @@ Retries: only `429`, `5xx` and connection errors explicitly marked retryable are
 10. **DSH compatibility**: relies on DSH 0.3.0-rc.1's `conversation.input.left` (falls back to `conversation.composer.dock` when no anchor), `conversation.chat.node`, `conversation.hero.frame` etc. Other DSH versions may need adaptation.
 11. `set_plugin(enabled:false)` on DSH 0.3.0-rc.1 may require restarting the app to fully unload the client bundle; the plugin's own disposer removes its DOM, listeners and overlays.
 12. **Market entry**: DSH 0.3.0-rc.1 has no built-in index source — add this repo's `market/index.json` URL once (see Installation). Both the index and the Git install need GitHub reachability (mirrors only proxy the index).
+13. **Automatic reference compression trade-off**: triggered only when the added references exceed 56 MB in total. The browser re-encodes with canvas to JPEG (0.88), replacing the reference's data URL in place; no uncompressed copy is kept. Longest side is capped at 2048 / 1440 / 1024 in successive passes until the total fits. A request still over 64 MB is rejected by the host with 413. Grid thumbnails are ≤ 320 px; inspect the lightbox for detail. Compression is lossy — not suitable when original-pixel fidelity matters.
 
 ## Security & privacy
 
