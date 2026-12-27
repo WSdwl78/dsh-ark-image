@@ -16,8 +16,8 @@
         "zh": "火山方舟生图"
       },
       "description": {
-        "en": "Text-to-image and image-to-image with Seedream in DeepSeek Harness: inline composer-row switch, reference picker, image model picker and regenerate (from the last request even if it failed or was cancelled, plus a per-photo regenerate button). Up to 10 references (30 MB each, auto-compressed when the total exceeds 56 MB), multi-image output (2/4), and a results & storage manager. Each generated photo also has a use-as-reference pill; the results manager supports search, paging and delete confirmations.",
-        "zh": "DeepSeek Harness 火山方舟 Seedream 文生图 / 图生图插件：输入框工具行内嵌照片生成开关、参考图、生图模型与重新生成；支持失败/取消后按上次请求原样重试，每张生成结果下方可单独重新生成。最多 10 张参考图（单张 30 MB，总计超过 56 MB 自动压缩）、一次生成 2/4 张、结果与空间管理。每张生成结果还支持「用作参考图」，结果管理支持搜索、展开与删除确认。"
+        "en": "Text-to-image and image-to-image with Seedream in DeepSeek Harness: inline composer-row switch, reference picker, image model picker and regenerate (from the last request even if it failed or was cancelled, plus a per-photo regenerate button). Up to 10 references (30 MB each, auto-compressed when the total exceeds 56 MB), multi-image output (2/4), and a results & storage manager. Each generated photo also has a use-as-reference pill; the results manager supports search, paging and delete confirmations. The settings modal is split into “模型与连接” (Models & connection) and “结果与空间” (Results & space) tabs, with stat cards, an icon search box and 4:3 result cards.",
+        "zh": "DeepSeek Harness 火山方舟 Seedream 文生图 / 图生图插件：输入框工具行内嵌照片生成开关、参考图、生图模型与重新生成；支持失败/取消后按上次请求原样重试，每张生成结果下方可单独重新生成。最多 10 张参考图（单张 30 MB，总计超过 56 MB 自动压缩）、一次生成 2/4 张、结果与空间管理。每张生成结果还支持「用作参考图」，结果管理支持搜索、展开与删除确认。界面方面，设置弹窗分为「模型与连接 / 结果与空间」两个标签页，结果管理有统计卡、带图标的搜索框与 4:3 缩略图卡片。"
       },
       "icon": "icon.svg",
       "homepage": "https://github.com/WSdwl78/dsh-ark-image#readme",
@@ -26,12 +26,12 @@
       },
       "versions": [
         {
-          "version": "0.4.0",
-          "publishTimestamp": 1798347844,
+          "version": "0.5.0",
+          "publishTimestamp": 1798350879,
           "source": {
             "type": "git",
             "url": "https://github.com/WSdwl78/dsh-ark-image",
-            "commit": "f5b395564c7571bed34373a9a0ca0f8cb1325b21"
+            "commit": "fe7945622fcf6062f4348630b20077929a406fde"
           },
           "engines": {
             "dsh": "^0.3.0-rc.1"
