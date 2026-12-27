@@ -16,14 +16,14 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 - **Model picker**: the dropdown lists image models only, with a built-in (unofficial) strength ranking and approximate 2K price; refresh the online list (`GET /models`) and add local model / endpoint IDs (`ep-…`). Text, image-to-image and vision-caption models can be bound separately, or left on “auto”.
 - **Fallback when a model cannot read reference images**: a vision model first describes the reference images as text, then the text-to-image model generates; a hand-written reference description is the second fallback; `fallbackMode=off` disables this.
 - **Results**: shown as DeepSeek-style image cards in the conversation; click for DSH's native image preview, right-click to save.
-- **Regenerate**: the toolbar “重新生成 ▾” menu targets the conversation's **most recent request** — whether it succeeded, failed or was cancelled (same-prompt retry, retry with another model, load prompt/references back into the composer, etc.). The toolbar button only appears after the conversation has produced at least one image. In addition, **every generated photo** (including older ones) has a small “↻ 重新生成” button underneath that reruns *that photo's* prompt / references / model directly, without requiring the toggle to be on.
+- **Regenerate**: the toolbar “重新生成 ▾” menu targets the conversation's **most recent request** — whether it succeeded, failed or was cancelled (same-prompt retry, retry with another model, load prompt/references back into the composer, etc.). The toolbar button only appears after the conversation has produced at least one image. In addition, **every generated photo** (including older ones) has a small “↻ 重新生成” button underneath that reruns *that photo's* prompt / references / model directly, without requiring the toggle to be on. Next to it is a **“＋ 用作参考图”** (use as reference) pill that brings that generated image back into the reference window, so you can write what to change in the composer and send — older photos included.
 - **Duplicate-charge guard (idempotency)**: every generation carries a `clientRequestId`. Resubmitting the same request replays the completed result (`replayed: true`) or returns 409 “正在生成中” while running — the upstream API is not called twice.
 - **Cancel & elapsed time**: the toolbar shows “生成中 · N 秒” and a Cancel button during generation; cancelling stops waiting and leaves the prompt back in the composer, with no image or record written.
 - **Background tasks / reload recovery**: when a request times out or the connection drops, the task keeps running in the background and is polled via `/tasks` every 3 s; after a page refresh the pending task is restored from `localStorage` and followed to completion.
 - **First-run guide & connection test**: with no API key configured, clicking “照片生成” opens Settings with a three-step guide; “测试连接” (Test connection) calls `GET {baseUrl}/models` only (free, no generation, does not save) and reports the address, model count and latency.
 - **Error handling**: API errors, timeouts, missing permissions, unopened models, content moderation, oversized references, malformed / non-image responses, and oversized upstream responses or generated images (> 64 MB) are classified with actionable messages, without breaking the conversation.
 - **Error recovery**: failed requests keep an “原样重试” (retry as-is) action that reuses the same request id; auth/permission errors offer an “打开设置” button; `ModelNotOpen` points to Settings or the model dropdown.
-- **Results & storage manager**: the “结果与空间” (Results & space) section at the bottom of the Settings modal shows result count/bytes, orphan file count and total image files. It offers “清理旧结果” (delete old results, keeping the latest N — default 20, 1–200; multi-image groups are kept or deleted as a whole), “清理未引用文件” (remove unreferenced files), a thumbnail grid of the latest 24 results and per-item × delete (deleting a result also removes its image file and reference copies).
+- **Results & storage manager**: the “结果与空间” (Results & space) section at the bottom of the Settings modal shows result count/bytes, orphan file count and total image files. It offers search across prompts / reference notes (shown as “匹配 N / M 条”), a thumbnail grid that starts with the latest 24 results and a “显示更多 / 收起” footer (+24 per click, shown as “显示 X / Y 条”), “清理旧结果” (delete old results, keeping the latest N — default 20, 1–200; multi-image groups are kept or deleted as a whole), “清理未引用文件” (remove unreferenced files) and per-item × delete (grouped results are labelled “共 N 张”). Every delete / cleanup asks for confirmation in a native dialog first (Cancel changes nothing); deleting a result also removes its image file and any reference copies no longer used by other results or the last request. The list loads up to the retention limit (200 results), so entries 101–200 can be searched, shown and deleted too.
 - **Adaptive styling**: colours follow the DSH light/dark theme tokens; the toolbar also samples the brightness of the wallpaper behind it and uses a dark panel on dark wallpapers. Dark-theme pages always use light text — the wallpaper sample ignores DSH's dark overlays, so it no longer forces a light panel (which had turned the text black on bright-wallpaper new-session pages). Everything lives in its own Shadow DOM (tool row, settings, reference window, menus, toasts) and never intercepts clicks when no popup is open.
 - **Hero page hint**: when a blank new conversation has no `sessionId` yet (cold-start hero with no session-level slot), a small hint under the composer says image generation will appear after the first message; a blank session with a `sessionId` (e.g. “新会话” clicked inside a workspace) already shows the controls.
 
@@ -52,8 +52,8 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.3.0 index immediately, use `@v0.3.0` instead of `@main`:
-   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.3.0/market/index.json`
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.4.0 index immediately, use `@v0.4.0` instead of `@main`:
+   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.4.0/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
 4. Reload the DSH page. In an existing conversation the composer tool row should now show the “照片生成” toggle, **+**, the image-model dropdown and the gear. After the first successful image in this conversation the “重新生成” control also appears, and every generated photo gets a “↻ 重新生成” button below it.
@@ -71,7 +71,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    ```
 
 3. Reload DSH. The controls appear in the composer tool row as described above.
-4. Plugin version is `0.3.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
+4. Plugin version is `0.4.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
 
 > Updating the plugin: changing `lib/client.js` only needs a page refresh; changes to host-side files (`index.js` / `ark.js` / `model-insights.js`) need disabling + re-enabling the plugin or restarting DSH.
 
@@ -166,7 +166,7 @@ Base path: `/dsh-ark-image/api` (DSH webServer route).
 | `POST /generate` | Generate; optional `clientRequestId` enables idempotency |
 | `GET /tasks?sessionId=…&clientRequestId=…` | Task state: `running` / `done` / `failed` / `unknown` |
 | `POST /cancel` | Cancel an in-flight task for `{ sessionId, clientRequestId }` |
-| `GET /results?sessionId=…` | Successful results (newest first) + `lastRequest` (latest request incl. failed/cancelled) |
+| `GET /results?sessionId=…[&limit=N]` | Successful results (newest first; default 100, `limit` 1–200 clamped to the retention limit) + `total` + `limit` + `lastRequest` (latest request incl. failed/cancelled) |
 | `GET /storage` | Result / orphan / image counts and byte totals |
 | `POST /results/delete` | Delete one result (with its whole multi-image group) and its files |
 | `POST /results/cleanup` | `{ "mode": "old", "keep": N }` keeps the newest N results (whole groups); `{ "mode": "orphans" }` removes unreferenced files |
@@ -203,11 +203,21 @@ No layout or workflow changes; this release tightens memory use, re-rendering an
 - **Regenerate count**: `regenerateFromResult` now sends `count` — the original result's count (2 / 4) when known, otherwise the current “每次张数” setting.
 - **Config saving**: saving and “测试连接” share one `buildConfigPatch` builder.
 
+## 0.4.0 result actions & confirmation guards
+
+This release adds everyday actions on generated results, protects destructive actions with confirmation, and lets the results list reach the full retention limit.
+
+- **“＋ 用作参考图” (use as reference)**: every generated photo now shows this pill next to “↻ 重新生成”. Clicking it resolves the result by `messageId`, fetches the stored image from `data/images/` and feeds it through the exact same `addReferenceFiles()` path as drag / paste (30 MB cap, ≤ 320 px thumbnail, automatic compression above 56 MB, at most 10 references). On success a toast “已设为参考图” appears and the reference window opens (“参考图 1 / 10”). The prompt is **not** copied back into the composer — write what to change there (e.g. “把背景换成傍晚海边”) and send, with the “照片生成” toggle on; you can also add more references or click “生成图片”. Missing records, cleaned-up image files and fetch failures each get their own toast; switching to another conversation while it loads drops the add (`refSession` guard). Clicking an older “↻ 重新生成” pill still regenerates — the two actions are chosen by the clicked pill's text.
+- **Search and paging**: the results manager has a search box (prompt / reference note, case-insensitive); the grid starts at the latest 24 results and the footer offers “显示更多 / 收起” (+24 per click) with “显示 X / Y 条”; when filtering it shows “匹配 N / M 条”, resets to 24 entries on every query change, and explains when nothing matches.
+- **Delete / cleanup confirmation**: clicking a result's × or “清理旧结果” / “清理未引用文件” first opens a native confirm dialog stating what and how much will be deleted and that it cannot be undone; Cancel leaves everything as is. Deleting one photo of a multi-image group names the group size and removes the whole group. If `window.confirm` throws or is unavailable the action is treated as cancelled (nothing is deleted).
+- **Results list and `messageId` lookup cover the retention limit**: `GET /results` still defaults to 100 entries but accepts `?limit=` (1–200; invalid values fall back to the default, values above the retention limit are clamped to 200). The results manager and the `messageId` lookups for both “↻ 重新生成” and “＋ 用作参考图” request `limit=200`, so results 101–200 can be displayed, searched, deleted and reused. `GET /results` now also returns `total` and `limit`.
+- **Enter in the search / keep-count inputs no longer submits Settings**: both inputs intercept Enter's default form submission, so searching cannot accidentally trigger “保存配置”; saving, “测试连接” and “撤销更改” still use their own buttons.
+
 ## Known limitations
 
 1. **Blank hero page**: the controls attach to the session-level `conversation.input.left` slot. A blank “新会话” opened inside a workspace has a `sessionId` and shows the controls and hint; only a cold-start hero page with no `sessionId` cannot mount the slot — it shows a hint line instead.
 2. **Upstream content moderation**: whether an image is blocked is decided by Volcengine Ark; the plugin does not try to bypass it. For false positives, retry as-is, switch image model, or reduce fidelity to the specific IP/character/style.
-3. **Regenerate semantics**: toolbar “重新生成 ▾” follows the latest request (`data/last-requests.json`, one per conversation, up to 200 total; failed/cancelled requests count and are not written to `results.json` or the conversation). The per-photo “↻ 重新生成” reruns that result's own prompt / references / model (matched by `messageId` among the last 100 results of the session). Toolbar button appears only after the first successful image.
+3. **Regenerate semantics**: toolbar “重新生成 ▾” follows the latest request (`data/last-requests.json`, one per conversation, up to 200 total; failed/cancelled requests count and are not written to `results.json` or the conversation). The per-photo “↻ 重新生成” reruns that result's own prompt / references / model (matched by `messageId`; the client requests `/results?limit=200`, covering the full retention limit of 200, and both the regenerate and use-as-reference pills share that lookup). Toolbar button appears only after the first successful image.
 4. **“As-is” reuses the historical model**: if that model is gone, use “换个模型” or auto selection. Historical references depend on files in `data/images/` still existing.
 5. **Model list ≠ enabled models** (see above).
 6. **Built-in rank/price are static references** and may become outdated; edit `lib/model-insights.js`.
@@ -218,6 +228,7 @@ No layout or workflow changes; this release tightens memory use, re-rendering an
 11. `set_plugin(enabled:false)` on DSH 0.3.0-rc.1 may require restarting the app to fully unload the client bundle; the plugin's own disposer removes its DOM, listeners and overlays.
 12. **Market entry**: DSH 0.3.0-rc.1 has no built-in index source — add this repo's `market/index.json` URL once (see Installation). Both the index and the Git install need GitHub reachability (mirrors only proxy the index).
 13. **Automatic reference compression trade-off**: triggered only when the added references exceed 56 MB in total. The browser re-encodes with canvas to JPEG (0.88), replacing the reference's data URL in place; no uncompressed copy is kept. Longest side is capped at 2048 / 1440 / 1024 in successive passes until the total fits. A request still over 64 MB is rejected by the host with 413. Grid thumbnails are ≤ 320 px; inspect the lightbox for detail. Compression is lossy — not suitable when original-pixel fidelity matters.
+14. **“Use as reference” boundaries**: it fetches the result's current file in `data/images/`; if that file has already been cleaned up the toast says “这张生成图已经被清理” and nothing is added. Clicking the pill several times adds duplicates (remove them in the reference window). The retrieved image goes through the same 30 MB / 10-reference / 56 MB compression rules and may be downscaled to JPEG. The action only adds a reference to the current conversation; it never rewrites the prompt or starts a generation by itself.
 
 ## Security & privacy
 
