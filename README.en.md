@@ -23,7 +23,7 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 - **First-run guide & connection test**: with no API key configured, clicking “照片生成” opens Settings with a three-step guide; “测试连接” (Test connection) calls `GET {baseUrl}/models` only (free, no generation, does not save) and reports the address, model count and latency.
 - **Error handling**: API errors, timeouts, missing permissions, unopened models, content moderation, oversized references, malformed / non-image responses, and oversized upstream responses or generated images (> 64 MB) are classified with actionable messages, without breaking the conversation.
 - **Error recovery**: failed requests keep an “原样重试” (retry as-is) action that reuses the same request id; auth/permission errors offer an “打开设置” button; `ModelNotOpen` points to Settings or the model dropdown.
-- **Results & storage manager**: the “结果与空间” (Results & space) section at the bottom of the Settings modal shows result count/bytes, orphan file count and total image files. It offers search across prompts / reference notes (shown as “匹配 N / M 条”), a thumbnail grid that starts with the latest 24 results and a “显示更多 / 收起” footer (+24 per click, shown as “显示 X / Y 条”), “清理旧结果” (delete old results, keeping the latest N — default 20, 1–200; multi-image groups are kept or deleted as a whole), “清理未引用文件” (remove unreferenced files) and per-item × delete (grouped results are labelled “共 N 张”). Every delete / cleanup asks for confirmation in a native dialog first (Cancel changes nothing); deleting a result also removes its image file and any reference copies no longer used by other results or the last request. The list loads up to the retention limit (200 results), so entries 101–200 can be searched, shown and deleted too.
+- **Results & storage manager**: the “结果与空间” (Results & space) tab of the Settings modal (next to “模型与连接” / Models & connection) shows result count/bytes, orphan file count and total image files on three stat cards. It offers a search box with a magnifier icon and a one-click clear × across prompts / reference notes (shown as “匹配 N / M 条”), a 4:3 thumbnail grid that starts with the latest 24 results (multi-image groups carry an “N 张” badge) and a “显示更多 / 收起” footer (+24 per click, shown as “显示 X / Y 条”), “清理旧结果” (delete old results, keeping the latest N — default 20, 1–200; multi-image groups are kept or deleted as a whole), “清理未引用文件” (remove unreferenced files) and per-item × delete (grouped results are labelled “共 N 张”). Every delete / cleanup asks for confirmation in a native dialog first (Cancel changes nothing); deleting a result also removes its image file and any reference copies no longer used by other results or the last request. The list loads up to the retention limit (200 results), so entries 101–200 can be searched, shown and deleted too.
 - **Adaptive styling**: colours follow the DSH light/dark theme tokens; the toolbar also samples the brightness of the wallpaper behind it and uses a dark panel on dark wallpapers. Dark-theme pages always use light text — the wallpaper sample ignores DSH's dark overlays, so it no longer forces a light panel (which had turned the text black on bright-wallpaper new-session pages). Everything lives in its own Shadow DOM (tool row, settings, reference window, menus, toasts) and never intercepts clicks when no popup is open.
 - **Hero page hint**: when a blank new conversation has no `sessionId` yet (cold-start hero with no session-level slot), a small hint under the composer says image generation will appear after the first message; a blank session with a `sessionId` (e.g. “新会话” clicked inside a workspace) already shows the controls.
 
@@ -52,8 +52,8 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.4.0 index immediately, use `@v0.4.0` instead of `@main`:
-   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.4.0/market/index.json`
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.5.0 index immediately, use `@v0.5.0` instead of `@main`:
+   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.5.0/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
 4. Reload the DSH page. In an existing conversation the composer tool row should now show the “照片生成” toggle, **+**, the image-model dropdown and the gear. After the first successful image in this conversation the “重新生成” control also appears, and every generated photo gets a “↻ 重新生成” button below it.
@@ -71,7 +71,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    ```
 
 3. Reload DSH. The controls appear in the composer tool row as described above.
-4. Plugin version is `0.4.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
+4. Plugin version is `0.5.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
 
 > Updating the plugin: changing `lib/client.js` only needs a page refresh; changes to host-side files (`index.js` / `ark.js` / `model-insights.js`) need disabling + re-enabling the plugin or restarting DSH.
 
@@ -202,6 +202,15 @@ No layout or workflow changes; this release tightens memory use, re-rendering an
 - **Fewer re-renders**: “生成中 · N 秒” is its own `BusyElapsedText` component ticking once per second, so the whole toolbar/menu no longer re-renders every second; wallpaper sampling reuses one canvas, coalesces `MutationObserver` callbacks with `requestAnimationFrame` and skips sampling while `document.hidden`; `ensureDockAnchor` takes a fast path when the anchor and host are already healthy.
 - **Regenerate count**: `regenerateFromResult` now sends `count` — the original result's count (2 / 4) when known, otherwise the current “每次张数” setting.
 - **Config saving**: saving and “测试连接” share one `buildConfigPatch` builder.
+
+## 0.5.0 settings tabs & UI polish
+
+This release only touches the interface; the generation flow, endpoints and data formats are unchanged.
+
+- **Settings split into tabs**: the modal now opens with a two-segment tab bar — “模型与连接” (Models & connection) and “结果与空间” (Results & space). The key, models and generation parameters stay in the first tab; the results manager gets its own tab, so cleanup controls are no longer buried at the bottom of a long form. The modal is 740 px wide with a realigned header, sections and “测试连接 / 撤销更改 / 保存配置” actions. Switching tabs scrolls back to the top and keeps unsaved form values.
+- **Results & space refreshed**: three stat cards on top (results count/size, unreferenced files count/size, total image files/size); the search box gets a magnifier icon and, once it has text, a one-click clear × plus “匹配 N / M 条”; “清理旧结果” / “清理未引用文件” are right-aligned and the delete buttons use a lighter icon; the grid is now 4:3 rounded cards with a subtle hover lift, multi-image groups carry an “N 张” badge, and there are dedicated empty states for “no matches” (with a “清空搜索” link) and “no results yet”.
+- **Reference window**: the title icon sits in a blue badge; the label no longer repeats “optional” (“参考图描述 可选”).
+- **Responsive**: below 720 px the grid, stat cards and modal paddings tighten; transitions are disabled under `prefers-reduced-motion`. Everything still lives inside the Shadow DOM (`.ark-*`); no new dependencies and no global CSS. All of the above was checked on DSH 0.3.0-rc.1.
 
 ## 0.4.0 result actions & confirmation guards
 
