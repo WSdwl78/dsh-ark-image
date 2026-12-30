@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.md)
 
-A [DeepSeek Harness](https://github.com/deepseek-ai) (DSH) plugin that adds an image-generation control to the composer toolbar (right after the built-in “自动审查 / Auto review” button) and calls **Volcengine Ark** (火山方舟) **Seedream** `/images/generations` for **text-to-image** and **image-to-image**. Results are appended to the current conversation as image cards.
+A [DeepSeek Harness](https://github.com/deepseek-ai) (DSH) plugin that adds an image-generation control to the composer toolbar (right after the built-in “自动审查 / Auto review” button) and calls **Volcengine Ark** (火山方舟) **Seedream**, **OpenAI** (gpt-image etc.), **Google Gemini** (Nano Banana etc.) or any **OpenAI-compatible** gateway for **text-to-image** and **image-to-image**. Results are appended to the current conversation as image cards.
 
 Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It can be installed in one click from a DSH custom plugin index (see [Installation](#installation)).
 
@@ -14,9 +14,10 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 - **Automatic reference compression**: ten 30 MB originals can reach ~400 MB as base64, far beyond the host's 64 MB request-body limit. When the combined base64 size of the references exceeds **56 MB**, adding them downscales the largest references pass by pass (longest side 2048 → 1440 → 1024, re-encoded as JPEG at quality 0.88, only kept when the result is smaller) until the total fits, then shows the toast “参考图已自动压缩”. References above the budget are replaced in place (width, height and size are updated; the thumbnail from the original is kept); no uncompressed copy is retained. The reference grid uses ≤ 320 px thumbnails and the lightbox shows the current image.
 - **Multiple images per request (2 / 4)**: a “每次张数” (count) row at the bottom of the model menu offers 1 / 2 / 4 images (remembered locally). With 2 or 4, the host runs that many generations for the same prompt/references (**billed per image**) and appends each as its own result (footer “第 i / N 张”). If a later one fails, the images already produced are kept and the toast reports how many of N succeeded.
 - **Model picker**: the dropdown lists image models only, with a built-in (unofficial) strength ranking and approximate 2K price; refresh the online list (`GET /models`) and add local model / endpoint IDs (`ep-…`). Text, image-to-image and vision-caption models can be bound separately, or left on “auto”.
+- **Multiple providers (0.6.0)**: Settings → “模型与连接” now starts with a “模型厂商” (provider) dropdown: Volcengine Ark (native Ark protocol, the default — existing configs keep working), OpenAI (OpenAI-compatible protocol), Google Gemini (Gemini protocol) or Custom OpenAI-compatible (your own base URL). Switching provider swaps in its default Base URL and sample models; the saved API key is not switched with the provider (fill in the matching key for the new provider). OpenAI-compatible uses `POST /images/generations` (and `POST /images/edits` multipart when references are present); Gemini uses `POST /models/{model}:generateContent` with references as `inlineData` parts; the Ark protocol is unchanged.
 - **Fallback when a model cannot read reference images**: a vision model first describes the reference images as text, then the text-to-image model generates; a hand-written reference description is the second fallback; `fallbackMode=off` disables this.
 - **Results**: shown as DeepSeek-style image cards in the conversation; click for DSH's native image preview, right-click to save.
-- **Regenerate**: the toolbar “重新生成 ▾” menu targets the conversation's **most recent request** — whether it succeeded, failed or was cancelled (same-prompt retry, retry with another model, load prompt/references back into the composer, etc.). The toolbar button only appears after the conversation has produced at least one image. In addition, **every generated photo** (including older ones) has a small “↻ 重新生成” button underneath that reruns *that photo's* prompt / references / model directly, without requiring the toggle to be on. Next to it is a **“＋ 用作参考图”** (use as reference) pill that brings that generated image back into the reference window, so you can write what to change in the composer and send — older photos included.
+- **Regenerate**: the toolbar “重新生成 ▾” menu targets the conversation's **most recent request** — whether it succeeded, failed or was cancelled (same-prompt retry, retry with another model, load prompt/references back into the composer, etc.). The toolbar button only appears after the conversation has produced at least one image. In addition, **every generated photo** (including older ones) has a small “↻ 重新生成” button underneath that reruns *that photo's* prompt / references / model directly, without requiring the toggle to be on. Next to it is a **“＋ 用作参考图”** (use as reference) pill that brings that generated image back into the reference window, so you can write what to change in the composer and send — older photos included. There is also a **“✎ 改提示词”** pill that loads that photo's prompt and references back into the composer / reference window (it does not send anything or change the old result).
 - **Duplicate-charge guard (idempotency)**: every generation carries a `clientRequestId`. Resubmitting the same request replays the completed result (`replayed: true`) or returns 409 “正在生成中” while running — the upstream API is not called twice.
 - **Cancel & elapsed time**: the toolbar shows “生成中 · N 秒” and a Cancel button during generation; cancelling stops waiting and leaves the prompt back in the composer, with no image or record written.
 - **Background tasks / reload recovery**: when a request times out or the connection drops, the task keeps running in the background and is polled via `/tasks` every 3 s; after a page refresh the pending task is restored from `localStorage` and followed to completion.
@@ -52,8 +53,8 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.5.0 index immediately, use `@v0.5.0` instead of `@main`:
-   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.5.0/market/index.json`
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.6.0 index immediately, use `@v0.6.0` instead of `@main`:
+   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.6.0/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
 4. Reload the DSH page. In an existing conversation the composer tool row should now show the “照片生成” toggle, **+**, the image-model dropdown and the gear. After the first successful image in this conversation the “重新生成” control also appears, and every generated photo gets a “↻ 重新生成” button below it.
@@ -71,7 +72,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    ```
 
 3. Reload DSH. The controls appear in the composer tool row as described above.
-4. Plugin version is `0.5.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
+4. Plugin version is `0.6.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
 
 > Updating the plugin: changing `lib/client.js` only needs a page refresh; changes to host-side files (`index.js` / `ark.js` / `model-insights.js`) need disabling + re-enabling the plugin or restarting DSH.
 
@@ -79,23 +80,24 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
 
 ### Option 1 — Settings panel (recommended)
 
-Click the gear in the composer tool row to open “火山方舟生图设置”:
+Click the gear in the composer tool row to open “生图设置”:
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| Volcengine Ark API Key | empty | Stored only in local `data/config.json`. The config API never returns the plaintext key — only whether one is saved and its last 4 characters. |
-| Base URL | `https://ark.cn-beijing.volces.com/api/v3` | Supports self-hosted / proxy gateways; `http(s)` only, no credentials, query string or `#`. |
+| Provider (模型厂商) | `火山方舟` (Ark) | Volcengine Ark (native Ark protocol) / OpenAI (OpenAI-compatible) / Google Gemini (Gemini protocol) / Custom OpenAI-compatible. Switching fills in that provider's default Base URL and sample models; the saved API key does not switch with the provider. |
+| API Key | empty | Stored only in local `data/config.json`. The config API never returns the plaintext key — only whether one is saved and its last 4 characters. One field for every provider (its label follows the selected provider). |
+| Base URL | `https://ark.cn-beijing.volces.com/api/v3` | Supports self-hosted / proxy gateways; `http(s)` only, no credentials, query string or `#`. Switching provider fills in its default address; you can still edit it. |
 | Text-to-image model | `auto` | A model ID or an endpoint ID (`ep-…`); empty / `auto` resolves automatically. |
 | Image-to-image model | `auto` | Same; binding a model that accepts reference images is recommended. |
 | Vision caption model | `auto` | Used for the fallback path (`/chat/completions`); may be `off` or a concrete model. |
 | Local model list | `doubao-seedream-5-5-261028` | One per line (comma/space separated also ok); merged with the online list. The dropdown shows image models only. |
-| Image size | `2K` | `1K` / `1.5K` / `2K` / `4K`, or `WxH` (e.g. `2048x2048`). |
-| Output format | `jpeg` | `jpeg` / `png` (Seedream 4.0 does not accept this field). |
+| Image size | `2K` | `1K` / `1.5K` / `2K` / `4K`, or `WxH` (e.g. `2048x2048`). OpenAI-compatible maps 1K/1.5K/2K to `1024x1024` and 4K to `2048x2048`, and sends `WxH` as is; Gemini ignores the size. |
+| Output format | `jpeg` | `jpeg` / `png`; sent only for the Ark protocol (Seedream 4.0 does not accept this field). OpenAI / Gemini use the model default. |
 | Timeout (seconds) | `180` | 10–600 s, total budget including the automatic retry. |
 | Image-to-image auto-fallback | `auto` | `auto` enables the vision-caption / description fallback; `off` fails with the upstream error. |
-| Add Ark watermark | off | Sent as the upstream `watermark` field. |
+| Add watermark | off | Sent as the upstream `watermark` field for the Ark protocol; not sent for OpenAI / Gemini. |
 
-Changes take effect immediately after saving. “刷新模型列表” calls `GET {BaseURL}/models` and caches the result in `data/models-cache.json`. “测试连接” sends a free `GET {BaseURL}/models` request with the values currently in the form (it does not save) and reports success/failure.
+Changes take effect immediately after saving. “刷新模型列表” calls `GET {BaseURL}/models` and caches the result in `data/models-cache.json`. “测试连接” sends a free `GET {BaseURL}/models` request with the values currently in the form (it does not save) and reports success/failure. OpenAI-compatible uses `Authorization: Bearer`; Gemini uses `x-goog-api-key`; the model cache is keyed by provider + base URL.
 
 ### Option 2 — Config file / environment variables
 
@@ -152,6 +154,18 @@ References are validated in the browser and again by `parseReference` on the hos
 - The built-in rank/price table (`lib/model-insights.js`) is **unofficial**: price is the approximate CNY cost of one 2K image, excluding tax/plan discounts — always check your Ark bill.
 - Model IDs carry a date snapshot suffix (e.g. `-261028`); a model appearing in `/models` does **not** mean your account has enabled it. Ark returns 404 `ModelNotOpen` until you enable it in the Ark console.
 - Seedream 4.0 does not accept `output_format`; the plugin sends that field only for Seedream 5.x.
+- **Provider detection**: Ark looks for Seedream / SeedEdit / FLUX etc.; OpenAI-compatible looks for gpt-image / dall-e / image etc.; Gemini looks for gemini…image / nano-banana / flash-image / image-preview etc. Auto selection keeps the Ark ranking for Ark; for other providers it prefers the gpt-image / gemini image / nano-banana / flash-image / image-preview families.
+
+### Other providers (0.6.0)
+
+| Provider | Protocol | Default Base URL | Sample models (filled into “本机模型列表” on switch) |
+| --- | --- | --- | --- |
+| Volcengine Ark | `ark` | `https://ark.cn-beijing.volces.com/api/v3` | `doubao-seedream-5-5-261028` etc. (see above) |
+| OpenAI | `openai` (OpenAI-compatible) | `https://api.openai.com/v1` | `gpt-image-2.6-sunburst` / `gpt-image-2.6-flare` / `gpt-image-2.5-sunburst` |
+| Google Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta` | `gemini-nano-banana-3` / `gemini-nano-banana-2.1` / `gemini-3.1-flash-image` / `gemini-3-pro-image` |
+| Custom OpenAI-compatible | `openai` | your own (e.g. `https://your-gateway/v1`) | your own; must support `/images/generations` (and `/images/edits` when references are present) |
+
+> Sample model names are a Dec-2026 reference point; providers add and retire models over time. Use “刷新模型列表” or type the model IDs your account can actually use. Of the above, only **Volcengine Ark** was tested end-to-end with a real key on this machine; the OpenAI / Gemini / Custom request shapes, auth and response parsing are covered by mocked-upstream integration tests in `tests/providers.test.mjs` (offline, free). If a real provider errors on first use, send the error detail and we can fix it.
 
 ## Host API
 
@@ -203,6 +217,20 @@ No layout or workflow changes; this release tightens memory use, re-rendering an
 - **Regenerate count**: `regenerateFromResult` now sends `count` — the original result's count (2 / 4) when known, otherwise the current “每次张数” setting.
 - **Config saving**: saving and “测试连接” share one `buildConfigPatch` builder.
 
+## 0.6.0 multiple providers (OpenAI / Gemini / custom) & result-action hardening
+
+- **Provider**: Settings → “模型与连接” starts with a “模型厂商” dropdown: Volcengine Ark (default, existing configs unchanged) / OpenAI / Google Gemini / Custom OpenAI-compatible. Switching applies that provider's default Base URL and sample models (the local model list is replaced too); the saved API key stays as it is and the hint asks for the new provider's key. `config.json` gains `provider` (missing → `ark`).
+- **OpenAI-compatible protocol**: text-to-image `POST {baseUrl}/images/generations` (JSON, `n: 1`, `size`: 1K / 1.5K / 2K → `1024x1024`, 4K → `2048x2048`, `WxH` as is); with references `POST {baseUrl}/images/edits` (multipart: `model` / `prompt` / `n` / `size` / `image`, several refs → `image[]`). Reads `data[].b64_json` or downloads `data[].url`. One automatic retry on 429 honouring `Retry-After`; output format, watermark and quality are not sent (upstream defaults).
+- **Gemini protocol**: `POST {baseUrl}/models/{model}:generateContent` with `x-goog-api-key`; references are sent as `inlineData` parts; `generationConfig.responseModalities = ['TEXT','IMAGE']`; the first image is read from `candidates[].content.parts[].inlineData`. Size / output format / watermark are not sent (decided by the model).
+- **Vision fallback**: OpenAI-compatible uses `/chat/completions` (`image_url` data URLs); Gemini uses `generateContent` with `inlineData`; bind a “视觉转述模型” or use the hand-written reference note when there is no auto vision model.
+- **Model catalogue & connection test**: OpenAI-compatible uses `GET {baseUrl}/models` + Bearer; Gemini uses `GET {baseUrl}/models` + `x-goog-api-key` (strips the `models/` prefix from returned names); the model cache is keyed by `provider + baseUrl`; `GET /config` now returns a `providers` array for the dropdown. Error messages use the selected provider's name instead of always saying “火山方舟”.
+- **UI**: the settings title and toolbar aria-label changed from “火山方舟生图设置” to “生图设置”; a protocol note and hint line sit under the provider dropdown.
+- **Result-action hardening** (finished earlier on dev, shipped in this release):
+  - Delete / cleanup confirmation moved from `window.confirm` to a **themed in-modal confirm dialog** (`role="alertdialog"`, title “请确认” with a warning icon, 取消 / 确定; Esc, backdrop click and Cancel all cancel; nothing happens until 确定). Delete, cleanup-old and cleanup-orphans all use it.
+  - Every result card gets a third pill, **“✎ 改提示词”** (edit prompt): loads that result's prompt and references back into the composer / reference window without sending or changing the old result. It shares the same `messageId` lookup as “↻ 重新生成” and “＋ 用作参考图”.
+  - Clicking “＋ 用作参考图” again for an image that is already in the reference list no longer adds a duplicate: a toast says it is already there and the reference window opens.
+  - A failed `messageId` lookup now distinguishes “record not found” from “failed to load the result (backend error)”, the latter with an error toast and detail.
+
 ## 0.5.0 settings tabs & UI polish
 
 This release only touches the interface; the generation flow, endpoints and data formats are unchanged.
@@ -218,7 +246,7 @@ This release adds everyday actions on generated results, protects destructive ac
 
 - **“＋ 用作参考图” (use as reference)**: every generated photo now shows this pill next to “↻ 重新生成”. Clicking it resolves the result by `messageId`, fetches the stored image from `data/images/` and feeds it through the exact same `addReferenceFiles()` path as drag / paste (30 MB cap, ≤ 320 px thumbnail, automatic compression above 56 MB, at most 10 references). On success a toast “已设为参考图” appears and the reference window opens (“参考图 1 / 10”). The prompt is **not** copied back into the composer — write what to change there (e.g. “把背景换成傍晚海边”) and send, with the “照片生成” toggle on; you can also add more references or click “生成图片”. Missing records, cleaned-up image files and fetch failures each get their own toast; switching to another conversation while it loads drops the add (`refSession` guard). Clicking an older “↻ 重新生成” pill still regenerates — the two actions are chosen by the clicked pill's text.
 - **Search and paging**: the results manager has a search box (prompt / reference note, case-insensitive); the grid starts at the latest 24 results and the footer offers “显示更多 / 收起” (+24 per click) with “显示 X / Y 条”; when filtering it shows “匹配 N / M 条”, resets to 24 entries on every query change, and explains when nothing matches.
-- **Delete / cleanup confirmation**: clicking a result's × or “清理旧结果” / “清理未引用文件” first opens a native confirm dialog stating what and how much will be deleted and that it cannot be undone; Cancel leaves everything as is. Deleting one photo of a multi-image group names the group size and removes the whole group. If `window.confirm` throws or is unavailable the action is treated as cancelled (nothing is deleted).
+- **Delete / cleanup confirmation**: clicking a result's × or “清理旧结果” / “清理未引用文件” first opens a confirm dialog stating what and how much will be deleted and that it cannot be undone; Cancel leaves everything as is (native dialog in 0.4.0; replaced by the themed in-modal dialog in 0.6.0). Deleting one photo of a multi-image group names the group size and removes the whole group. If `window.confirm` throws or is unavailable the action is treated as cancelled (nothing is deleted).
 - **Results list and `messageId` lookup cover the retention limit**: `GET /results` still defaults to 100 entries but accepts `?limit=` (1–200; invalid values fall back to the default, values above the retention limit are clamped to 200). The results manager and the `messageId` lookups for both “↻ 重新生成” and “＋ 用作参考图” request `limit=200`, so results 101–200 can be displayed, searched, deleted and reused. `GET /results` now also returns `total` and `limit`.
 - **Enter in the search / keep-count inputs no longer submits Settings**: both inputs intercept Enter's default form submission, so searching cannot accidentally trigger “保存配置”; saving, “测试连接” and “撤销更改” still use their own buttons.
 
@@ -228,16 +256,17 @@ This release adds everyday actions on generated results, protects destructive ac
 2. **Upstream content moderation**: whether an image is blocked is decided by Volcengine Ark; the plugin does not try to bypass it. For false positives, retry as-is, switch image model, or reduce fidelity to the specific IP/character/style.
 3. **Regenerate semantics**: toolbar “重新生成 ▾” follows the latest request (`data/last-requests.json`, one per conversation, up to 200 total; failed/cancelled requests count and are not written to `results.json` or the conversation). The per-photo “↻ 重新生成” reruns that result's own prompt / references / model (matched by `messageId`; the client requests `/results?limit=200`, covering the full retention limit of 200, and both the regenerate and use-as-reference pills share that lookup). Toolbar button appears only after the first successful image.
 4. **“As-is” reuses the historical model**: if that model is gone, use “换个模型” or auto selection. Historical references depend on files in `data/images/` still existing.
-5. **Model list ≠ enabled models** (see above).
+5. **Model list ≠ enabled models** (see above); the list comes from the selected provider's `/models`, and Ark returns 404 `ModelNotOpen` for models your account has not enabled.
 6. **Built-in rank/price are static references** and may become outdated; edit `lib/model-insights.js`.
 7. **Message types**: prompts and results are written as standard `user/message` records so results remain visible after the plugin is disabled; the client maps records carrying `source.producer === 'dsh-ark-image'` into assistant image cards. DSH may include these messages in the model context.
-8. Only the first image is kept if the upstream returns several; Seedream 4.0 ignores `output_format`; reference/output sizes may be rescaled upstream.
+8. Only the first image is kept if the upstream returns several. `output_format` / `watermark` / size are sent only for the Ark protocol; OpenAI-compatible sends `model` / `prompt` / `n` / `size` (plus references) and Gemini sends `contents` + `responseModalities` only, so output format and quality follow the model. Seedream 4.0 ignores `output_format`; reference/output sizes may be rescaled upstream.
 9. **Local plaintext data**: `data/config.json` holds the API key as plaintext JSON (like many local plugins); the API never returns it. Do not commit or share `data/`. Per-session toggle state lives in `localStorage` (`dsh-ark-image:enabled-by-session:v1`) and falls back to in-memory in private mode.
 10. **DSH compatibility**: relies on DSH 0.3.0-rc.1's `conversation.input.left` (falls back to `conversation.composer.dock` when no anchor), `conversation.chat.node`, `conversation.hero.frame` etc. Other DSH versions may need adaptation.
 11. `set_plugin(enabled:false)` on DSH 0.3.0-rc.1 may require restarting the app to fully unload the client bundle; the plugin's own disposer removes its DOM, listeners and overlays.
 12. **Market entry**: DSH 0.3.0-rc.1 has no built-in index source — add this repo's `market/index.json` URL once (see Installation). Both the index and the Git install need GitHub reachability (mirrors only proxy the index).
 13. **Automatic reference compression trade-off**: triggered only when the added references exceed 56 MB in total. The browser re-encodes with canvas to JPEG (0.88), replacing the reference's data URL in place; no uncompressed copy is kept. Longest side is capped at 2048 / 1440 / 1024 in successive passes until the total fits. A request still over 64 MB is rejected by the host with 413. Grid thumbnails are ≤ 320 px; inspect the lightbox for detail. Compression is lossy — not suitable when original-pixel fidelity matters.
-14. **“Use as reference” boundaries**: it fetches the result's current file in `data/images/`; if that file has already been cleaned up the toast says “这张生成图已经被清理” and nothing is added. Clicking the pill several times adds duplicates (remove them in the reference window). The retrieved image goes through the same 30 MB / 10-reference / 56 MB compression rules and may be downscaled to JPEG. The action only adds a reference to the current conversation; it never rewrites the prompt or starts a generation by itself.
+14. **“Use as reference” boundaries**: it fetches the result's current file in `data/images/`; if that file has already been cleaned up the toast says “这张生成图已经被清理” and nothing is added. Clicking the same pill again does not add a duplicate — a toast says it is already in the reference list and the reference window opens. The retrieved image goes through the same 30 MB / 10-reference / 56 MB compression rules and may be downscaled to JPEG. The action only adds a reference to the current conversation; it never rewrites the prompt or starts a generation by itself.
+15. **Multi-provider coverage**: only **Volcengine Ark** was tested end-to-end with a real key (on this machine). OpenAI / Gemini / custom OpenAI-compatible request shapes, auth, response parsing and fallback are covered by mocked-upstream integration tests in `tests/providers.test.mjs` (offline), not by real accounts. Provider-specific knobs (`quality`, `aspectRatio`, output format, watermark) are not exposed in the UI yet; a custom gateway must support `/images/generations` (and `/images/edits` with references) — providers with other API shapes need a compatibility gateway. Model names, prices and availability change; always check the provider's console.
 
 ## Security & privacy
 
