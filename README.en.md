@@ -10,7 +10,7 @@ Tested on DSH 0.3.0-rc.1 desktop (Windows). No third-party npm dependencies. It 
 
 - **Text-to-image**: turn on the “照片生成” (Generate image) toggle, type a prompt in the composer and press Enter / the Send button. The prompt is routed to image generation instead of the chat model.
 - **Inline toolbar**: the “照片生成” toggle, **+** (reference images), image-model dropdown, “重新生成” (regenerate) and the settings gear all live in the composer tool row, next to the built-in mode buttons. While a generation is running the row shows “生成中 · N 秒” + “取消” (Cancel) and hides the model/regenerate buttons to avoid wrapping.
-- **Collapsible toolbar (0.7.0)**: a chevron button at the end of the image toolbar collapses the whole row into a single compact “照片生成” pill in the same place; click it (or press Enter / Space) to expand everything back — toggle, reference picker, model menu, regenerate and settings. The pill shows the on state at a glance: theme-blue text/border with a solid dot when “照片生成” is on (while generating it reads “生成中…” with a pulsing dot), neutral when off. Open model / regenerate menus are closed when collapsing, and the collapsed state is remembered in `localStorage` (`dsh-ark-image:dock-collapsed:v1`), surviving reloads; default is expanded.
+- **Collapsible toolbar (0.7.0; switch-only since 0.7.1)**: a chevron button at the end of the image toolbar (pointing inward, to the left) collapses the whole row; what remains in place is just the **“照片生成” switch** plus an inward-pointing (right) chevron button (“展开照片生成选项”). The switch stays clickable while collapsed — when on, its track turns theme blue and the expand chevron turns blue too (the track pulses while generating); when off both are neutral grey. Click the chevron (or press Enter / Space) to expand everything back — switch, reference picker, model menu, regenerate and settings. Open model / regenerate menus are closed when collapsing, and the collapsed state is remembered in `localStorage` (`dsh-ark-image:dock-collapsed:v1`), surviving reloads; default is expanded.
 - **Image-to-image**: click **+** to open the reference window (click to pick files, drop files, or paste images), **drag images straight onto the composer** (the row highlights and says “松手添加为参考图” / release to add; a toast “已添加 N 张参考图” appears and **+** gets a count badge), drag images from the conversation itself back onto the composer, or press **Ctrl+V** in the composer with an image on the clipboard. Up to 10 references (PNG / JPEG / WebP / GIF, ≤ 30 MB each).
 - **Automatic reference compression**: ten 30 MB originals can reach ~400 MB as base64, far beyond the host's 64 MB request-body limit. When the combined base64 size of the references exceeds **56 MB**, adding them downscales the largest references pass by pass (longest side 2048 → 1440 → 1024, re-encoded as JPEG at quality 0.88, only kept when the result is smaller) until the total fits, then shows the toast “参考图已自动压缩”. References above the budget are replaced in place (width, height and size are updated; the thumbnail from the original is kept); no uncompressed copy is retained. The reference grid uses ≤ 320 px thumbnails and the lightbox shows the current image.
 - **Multiple images per request (2 / 4)**: a “每次张数” (count) row at the bottom of the model menu offers 1 / 2 / 4 images (remembered locally). With 2 or 4, the host runs that many generations for the same prompt/references (**billed per image**) and appends each as its own result (footer “第 i / N 张”). If a later one fails, the images already produced are kept and the toast reports how many of N succeeded.
@@ -54,8 +54,8 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.7.0 index immediately, use `@v0.7.0` instead of `@main`:
-   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.7.0/market/index.json`
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.7.1 index immediately, use `@v0.7.1` instead of `@main`:
+   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.7.1/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
 4. Reload the DSH page. In an existing conversation the composer tool row should now show the “照片生成” toggle, **+**, the image-model dropdown and the gear. After the first successful image in this conversation the “重新生成” control also appears, and every generated photo gets a “↻ 重新生成” button below it.
@@ -73,7 +73,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    ```
 
 3. Reload DSH. The controls appear in the composer tool row as described above.
-4. Plugin version is `0.7.0`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
+4. Plugin version is `0.7.1`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
 
 > Updating the plugin: changing `lib/client.js` only needs a page refresh; changes to host-side files (`index.js` / `ark.js` / `model-insights.js`) need disabling + re-enabling the plugin or restarting DSH.
 
@@ -218,10 +218,17 @@ No layout or workflow changes; this release tightens memory use, re-rendering an
 - **Regenerate count**: `regenerateFromResult` now sends `count` — the original result's count (2 / 4) when known, otherwise the current “每次张数” setting.
 - **Config saving**: saving and “测试连接” share one `buildConfigPatch` builder.
 
+## 0.7.1 switch-only collapsed state and inward chevrons
+
+- **Only the switch remains when collapsed**: the 0.7.0 pill (image icon + “照片生成” label + status dot) is gone. Collapsing leaves just the “照片生成” switch (32px mini) and a right-pointing chevron button. The switch can be flipped while collapsed — no need to expand first.
+- **Both chevrons point inward**: “缩小照片生成选项” (collapse) points left (`transform: rotate(90deg)`); once collapsed, “展开照片生成选项” (expand) points right (`rotate(-90deg)`) — both toward the inside of the toolbar.
+- **On / busy cues**: when on, the switch track turns blue and the expand chevron turns theme blue too; while generating the track pulses (`ark-pulse`); when off everything is neutral grey.
+- The remembered collapsed state (`dsh-ark-image:dock-collapsed:v1`), auto-closing of menus and keyboard accessibility (real `<button>`s with `aria-label` / `title`) are unchanged.
+
 ## 0.7.0 collapsible composer toolbar
 
-- **Collapse / expand**: a new “缩小照片生成选项” (collapse image options) chevron button sits at the far right of the image toolbar, after the settings gear. Clicking it collapses the whole row into a single compact pill in the same place — image icon + “照片生成” + a downward chevron (`aria-label="展开照片生成选项"`, `aria-expanded="false"`). Clicking the pill expands everything back: toggle, `+` reference picker, model menu, regenerate / cancel, settings and the collapse button.
-- **On-state at a glance**: when “照片生成” is on, the collapsed pill is highlighted in the theme blue (`--ark-blue` text/border + `--ark-blue-soft` background) with a solid status dot. When off it is a neutral outlined pill without a dot. While generating it reads “生成中…” with a pulsing blue dot (`ark-pulse`).
+- **Collapse / expand**: a new “缩小照片生成选项” (collapse image options) chevron button sits at the far right of the image toolbar, after the settings gear — it points inward (left). Clicking it collapses the whole row and leaves only the **“照片生成” switch** (32px mini, `role="switch"`, `aria-label="照片生成开关"`, still clickable) plus an inward-pointing (right) chevron button (`aria-label="展开照片生成选项"`, `aria-expanded="false"`). Both chevrons point inward: left when expanded, right when collapsed. Clicking the right chevron expands everything back: toggle, `+` reference picker, model menu, regenerate / cancel, settings and the collapse button.
+- **On-state at a glance**: with the pill gone, the remaining switch shows the state: when “照片生成” is on the toggle track turns theme blue (`--ark-blue`) and the expand chevron turns blue too; when off both are neutral grey. While generating the track pulses (`ark-pulse`).
 - **Nothing else changes**: collapsing only switches which toolbar controls are shown — the toggle state, chosen model, references and composer draft stay put. Any open model / regenerate menu is closed when collapsing (`menuOpen` / `regenMenuOpen` reset).
 - **Remembered**: the collapsed state is stored in `localStorage['dsh-ark-image:dock-collapsed:v1']` (`'1'` / `'0'`, one global state shared by all sessions) and survives reloads / restarts; the default is expanded.
 - **Keyboard accessible**: both the collapse and expand controls are real `<button>`s (Enter / Space) with `aria-label` and a `title` such as “照片生成：已开启 · 点击展开”.
