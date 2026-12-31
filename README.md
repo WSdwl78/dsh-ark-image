@@ -78,7 +78,7 @@ DSH 0.3.0-rc.1 的插件市场通过**自定义插件索引**实现，DSH 本身
 
    不同网络的可用性不一样；如果某个镜像打不开，换另一个即可（`cdn.jsdelivr.net` 在部分网络下也可能被重置）。
 
-   > 刚发布新版本时 jsDelivr 的 `@main` 可能有缓存（仍显示旧版 0.6.0）。想立刻拿到 0.7.0，可把镜像地址里的 `@main` 换成 `@v0.6.0`：
+   > 刚发布新版本时 jsDelivr 的 `@main` 可能有缓存（仍显示旧版 0.6.0）。想立刻拿到 0.7.0，可把镜像地址里的 `@main` 换成 `@v0.7.0`：
    > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.7.0/market/index.json`；过一阵缓存刷新后 `@main` 也会跟上。
 
 3. 在发现页找到「火山方舟生图」（英文名 **Ark Image**）→ 点 **安装**，确认弹窗中的来源是 `WSdwl78/dsh-ark-image` 的 Git commit；等待安装完成。

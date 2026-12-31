@@ -54,7 +54,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.7.0 index immediately, use `@v0.6.0` instead of `@main`:
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.7.0 index immediately, use `@v0.7.0` instead of `@main`:
    > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.7.0/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
