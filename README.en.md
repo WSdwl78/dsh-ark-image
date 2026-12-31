@@ -54,8 +54,8 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    https://gh-proxy.com/https://raw.githubusercontent.com/WSdwl78/dsh-ark-image/main/market/index.json
    ```
 
-   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.7.1 index immediately, use `@v0.7.1` instead of `@main`:
-   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.7.1/market/index.json`
+   > jsDelivr's `@main` may serve a cached copy right after a release. To get the pinned 0.7.2 index immediately, use `@v0.7.2` instead of `@main`:
+   > `https://testingcf.jsdelivr.net/gh/WSdwl78/dsh-ark-image@v0.7.2/market/index.json`
 
 3. In Discover find **“火山方舟生图”** (English name **Ark Image**) → **Install** → confirm the source is the `WSdwl78/dsh-ark-image` Git commit → wait for installation.
 4. Reload the DSH page. In an existing conversation the composer tool row should now show the “照片生成” toggle, **+**, the image-model dropdown and the gear. After the first successful image in this conversation the “重新生成” control also appears, and every generated photo gets a “↻ 重新生成” button below it.
@@ -73,7 +73,7 @@ DSH 0.3.0-rc.1 ships without built-in market indexes; add this repository's inde
    ```
 
 3. Reload DSH. The controls appear in the composer tool row as described above.
-4. Plugin version is `0.7.1`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
+4. Plugin version is `0.7.2`, `engines.dsh` is `^0.3.0-rc.1` (only verified on DSH 0.3.0-rc.1).
 
 > Updating the plugin: changing `lib/client.js` only needs a page refresh; changes to host-side files (`index.js` / `ark.js` / `model-insights.js`) need disabling + re-enabling the plugin or restarting DSH.
 
@@ -217,6 +217,12 @@ No layout or workflow changes; this release tightens memory use, re-rendering an
 - **Fewer re-renders**: “生成中 · N 秒” is its own `BusyElapsedText` component ticking once per second, so the whole toolbar/menu no longer re-renders every second; wallpaper sampling reuses one canvas, coalesces `MutationObserver` callbacks with `requestAnimationFrame` and skips sampling while `document.hidden`; `ensureDockAnchor` takes a fast path when the anchor and host are already healthy.
 - **Regenerate count**: `regenerateFromResult` now sends `count` — the original result's count (2 / 4) when known, otherwise the current “每次张数” setting.
 - **Config saving**: saving and “测试连接” share one `buildConfigPatch` builder.
+
+## 0.7.2 expanding no longer squeezes the session model selector into an icon
+
+- **Problem**: after 0.7.0 added the collapse button, the expanded toolbar was 25px wider than before. DSH's composer row switches the session model selector to an icon-only trigger (`data-model-compact`) when “tools + trailing” no longer fit on one line. In conversations with a long model name (e.g. `1214 DeepSeek-V4.1-Flash Max`), expanding made that label collapse into a small symbol — looking like an odd extra thing had appeared.
+- **Fix**: only trim the image toolbar's own width (DSH untouched): zero gap between inline buttons, slightly tighter horizontal padding / widths for the switch, `+`, gear and collapse button; in auto mode the model button now reads “Seedream 5.5” instead of “自动 · Seedream 5.5” (the full model name stays in the title tooltip and the menu); the dropdown chevron is 10px and tucked at the right edge.
+- **Measured** (交接 conversation, expanded): demand 653px ≤ 656px available, so DSH stays out of compact mode and the right-hand “1214 DeepSeek-V4.1-Flash Max” label is shown again. The collapsed state (switch + right chevron), expand click, remembered state and keyboard accessibility are unchanged. On an even narrower row DSH still folds the model label by itself — that is its own adaptive behaviour.
 
 ## 0.7.1 switch-only collapsed state and inward chevrons
 
