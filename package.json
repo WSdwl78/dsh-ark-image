@@ -1,6 +1,6 @@
 {
   "name": "dsh-ark-image",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "火山方舟生图：DeepSeek Harness 文生图 / 图生图插件（Seedream）",
   "icon": "./icon.svg",
   "homepage": "https://github.com/WSdwl78/dsh-ark-image#readme",
