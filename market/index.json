@@ -16,8 +16,8 @@
         "zh": "火山方舟生图"
       },
       "description": {
-        "en": "Multi-provider image generation for DeepSeek Harness: Volcano Ark Seedream, OpenAI (gpt-image), Google Gemini (nano-banana) and any OpenAI-compatible gateway. Inline composer-row switch, reference picker, image model picker and regenerate (from the last request even if it failed or was cancelled, plus a per-photo regenerate button). Up to 10 references (30 MB each, auto-compressed when the total exceeds 56 MB), multi-image output (2/4), and a results & storage manager. Each generated photo has use-as-reference, regenerate and edit-prompt actions; the settings modal is split into “模型与连接” (Models & connection) and “结果与空间” (Results & space) tabs, with stat cards, an icon search box and 4:3 result cards, plus themed in-app confirmation dialogs for deletes and cleanups. From 0.7.0 the image toolbar can also be collapsed into a single “照片生成” pill (highlighted in blue with a status dot while the photo switch is on) and expanded again with one click.",
-        "zh": "DeepSeek Harness 多厂商生图插件：支持火山方舟 Seedream、OpenAI（gpt-image）、Google Gemini（nano-banana）以及任意 OpenAI 兼容网关。输入框工具行内嵌照片生成开关、参考图、生图模型与重新生成；支持失败/取消后按上次请求原样重试，每张生成结果下方可单独重新生成。最多 10 张参考图（单张 30 MB，总计超过 56 MB 自动压缩）、一次生成 2/4 张、结果与空间管理。每张生成结果还支持「用作参考图」「改提示词」，结果管理支持搜索、展开、分页与删除确认；界面方面，设置弹窗分为「模型与连接 / 结果与空间」两个标签页，结果管理有统计卡、带图标的搜索框与 4:3 缩略图卡片，删除与清理使用主题内嵌确认框。0.7.0 起工具行可收起：点末尾的缩小按钮，整排控件变成一枚「照片生成」小胶囊（开启时蓝色高亮并带状态点），点一下即可展开回原样。"
+        "en": "Multi-provider image generation for DeepSeek Harness: Volcano Ark Seedream, OpenAI (gpt-image), Google Gemini (nano-banana) and any OpenAI-compatible gateway. Inline composer-row switch, reference picker, image model picker and regenerate (from the last request even if it failed or was cancelled, plus a per-photo regenerate button). Up to 10 references (30 MB each, auto-compressed when the total exceeds 56 MB), multi-image output (2/4), and a results & storage manager. Each generated photo has use-as-reference, regenerate and edit-prompt actions; the settings modal is split into “模型与连接” (Models & connection) and “结果与空间” (Results & space) tabs, with stat cards, an icon search box and 4:3 result cards, plus themed in-app confirmation dialogs for deletes and cleanups. From 0.7.0 the image toolbar can be collapsed; since 0.7.1 collapsing leaves only the “照片生成” switch plus an inward-pointing expand chevron (the switch and chevron turn blue while it is on, and the switch stays clickable).",
+        "zh": "DeepSeek Harness 多厂商生图插件：支持火山方舟 Seedream、OpenAI（gpt-image）、Google Gemini（nano-banana）以及任意 OpenAI 兼容网关。输入框工具行内嵌照片生成开关、参考图、生图模型与重新生成；支持失败/取消后按上次请求原样重试，每张生成结果下方可单独重新生成。最多 10 张参考图（单张 30 MB，总计超过 56 MB 自动压缩）、一次生成 2/4 张、结果与空间管理。每张生成结果还支持「用作参考图」「改提示词」，结果管理支持搜索、展开、分页与删除确认；界面方面，设置弹窗分为「模型与连接 / 结果与空间」两个标签页，结果管理有统计卡、带图标的搜索框与 4:3 缩略图卡片，删除与清理使用主题内嵌确认框。0.7.0 起工具行可收起（0.7.1 起收起后只露开关）：点末尾朝左的缩小折角，整排控件收起，只在原位留下「照片生成」开关和一个朝右的展开折角——两个箭头都朝内；开启时开关与折角变蓝，开关可直接拨。"
       },
       "icon": "icon.svg",
       "homepage": "https://github.com/WSdwl78/dsh-ark-image#readme",
@@ -26,12 +26,12 @@
       },
       "versions": [
         {
-          "version": "0.7.0",
-          "publishTimestamp": 1798739804,
+          "version": "0.7.1",
+          "publishTimestamp": 1798742128,
           "source": {
             "type": "git",
             "url": "https://github.com/WSdwl78/dsh-ark-image",
-            "commit": "cdcdf3a0a00b8af29a9ecd3fe3524b67e1c24bd6"
+            "commit": "bffd33a2d6287e0d4d80c51a6baf010bc8f70cdd"
           },
           "engines": {
             "dsh": "^0.3.0-rc.1"
